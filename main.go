@@ -2,6 +2,7 @@ package main
 
 import (
 	"log"
+	"os"
 	"strings"
 
 	"github.com/charmbracelet/bubbles/textarea"
@@ -28,8 +29,21 @@ type model struct {
 	err      error
 }
 
+var logFile *os.File
+
 func initialModel() model {
 	var err error
+
+	// Set up logging first. We'll close the file just before
+	// returning the [tea.Quit] command. We can do this because we
+	// store it in the model's state.
+	logFile, err := os.OpenFile("debug.log", os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0600)
+	if err != nil {
+		panic("FIXME: ouch")
+	}
+	log.SetOutput(logFile)
+	log.SetFlags(log.LstdFlags | log.Lshortfile)
+
 	ti := textarea.New()
 	ti.ShowLineNumbers = false
 	ti.FocusedStyle.CursorLine = lipgloss.NewStyle()
@@ -82,6 +96,7 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 
 		case tea.KeyCtrlC:
+			logFile.Close()
 			return m, tea.Quit
 
 		case tea.KeyCtrlBackslash:
@@ -89,6 +104,9 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if err != nil {
 				panic("FIXME: error getting response view")
 			}
+
+			log.Printf("Original text: %s", m.textarea.Value())
+			log.Printf("Rendered text: %s", value)
 
 			m.viewport.SetContent(value)
 
