@@ -6,6 +6,7 @@ import (
 
 	"github.com/charmbracelet/bubbles/textarea"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
 )
 
 func main() {
@@ -25,7 +26,8 @@ type model struct {
 
 func initialModel() model {
 	ti := textarea.New()
-	ti.Placeholder = "Once upon a time..."
+	ti.ShowLineNumbers = false
+	ti.FocusedStyle.CursorLine = lipgloss.NewStyle()
 	ti.Focus()
 
 	return model{
