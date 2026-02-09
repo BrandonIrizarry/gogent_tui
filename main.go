@@ -65,7 +65,8 @@ func initialModel() model {
 		MarginTop(1)
 
 	renderer, err := glamour.NewTermRenderer(
-		glamour.WithWordWrap(viewportWidth - vp.Style.GetHorizontalFrameSize() - viewportGutter),
+		glamour.WithAutoStyle(),
+		glamour.WithWordWrap(viewportWidth-vp.Style.GetHorizontalFrameSize()-viewportGutter),
 	)
 	if err != nil {
 		panic("FIXME: return error, or set error field")
