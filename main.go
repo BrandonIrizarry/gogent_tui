@@ -106,9 +106,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				panic("FIXME: error getting response view")
 			}
 
-			log.Printf("Original text: %s", m.textarea.Value())
-			log.Printf("Rendered text: %s", value)
-
 			m.viewport.SetContent(value)
 
 		default:
