@@ -72,12 +72,16 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(cmds...)
 }
 
-func (m model) View() string {
-	var view strings.Builder
-	view.WriteString(m.textarea.View())
-	view.WriteString("\n\n(ctrl+c to quit)")
+func (m model) promptView() string {
+	var promptView strings.Builder
+	promptView.WriteString(m.textarea.View())
+	promptView.WriteString("\n\n(ctrl+c to quit)")
 
 	return lipgloss.NewStyle().
 		Border(lipgloss.RoundedBorder()).
-		Render(view.String())
+		Render(promptView.String())
+}
+
+func (m model) View() string {
+	return m.promptView()
 }
