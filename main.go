@@ -47,6 +47,10 @@ func initialModel() model {
 	log.SetFlags(log.LstdFlags | log.Lshortfile)
 
 	ti := textarea.New()
+
+	// Remove the vertical bar.
+	ti.Prompt = ""
+
 	ti.ShowLineNumbers = false
 	ti.FocusedStyle.CursorLine = lipgloss.NewStyle()
 	ti.FocusedStyle.Base = lipgloss.NewStyle().
