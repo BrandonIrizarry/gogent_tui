@@ -7,6 +7,7 @@ import (
 	"github.com/charmbracelet/bubbles/textarea"
 	"github.com/charmbracelet/bubbles/viewport"
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/glamour"
 	"github.com/charmbracelet/lipgloss"
 )
 
@@ -23,21 +24,41 @@ type errMsg error
 type model struct {
 	textarea textarea.Model
 	viewport viewport.Model
+	renderer *glamour.TermRenderer
 	err      error
 }
 
 func initialModel() model {
+	var err error
 	ti := textarea.New()
 	ti.ShowLineNumbers = false
 	ti.FocusedStyle.CursorLine = lipgloss.NewStyle()
 	ti.Focus()
 
-	vp := viewport.New(10, 10)
+	const (
+		viewportWidth  = 78
+		viewportGutter = 2
+	)
+
+	vp := viewport.New(viewportWidth, 10)
+	vp.Style = lipgloss.NewStyle().
+		BorderStyle(lipgloss.RoundedBorder()).
+		BorderForeground(lipgloss.Color("62")).
+		PaddingRight(2)
+
+	renderer, err := glamour.NewTermRenderer(
+		glamour.WithAutoStyle(),
+		glamour.WithWordWrap(viewportWidth-vp.Style.GetHorizontalFrameSize()-viewportGutter),
+	)
+	if err != nil {
+		panic("FIXME: return error, or set error field")
+	}
 
 	return model{
 		textarea: ti,
 		err:      nil,
 		viewport: vp,
+		renderer: renderer,
 	}
 }
 
@@ -61,7 +82,12 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m, tea.Quit
 
 		case tea.KeyCtrlBackslash:
-			m.viewport.SetContent(m.textarea.Value())
+			value, err := m.renderer.Render(m.textarea.Value())
+			if err != nil {
+				panic("FIXME: error getting response view")
+			}
+
+			m.viewport.SetContent(value)
 
 		default:
 			if !m.textarea.Focused() {
@@ -95,10 +121,7 @@ func (m model) promptView() string {
 }
 
 func (m model) responseView() string {
-	var responseView strings.Builder
-	responseView.WriteString(m.viewport.View())
-
-	return responseView.String()
+	return m.viewport.View()
 }
 
 func (m model) View() string {
