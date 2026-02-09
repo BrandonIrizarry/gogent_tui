@@ -51,8 +51,10 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if m.textarea.Focused() {
 				m.textarea.Blur()
 			}
+
 		case tea.KeyCtrlC:
 			return m, tea.Quit
+
 		default:
 			if !m.textarea.Focused() {
 				cmd = m.textarea.Focus()
@@ -60,7 +62,6 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 		}
 
-	// We handle errors just like any other message
 	case errMsg:
 		m.err = msg
 		return m, nil
