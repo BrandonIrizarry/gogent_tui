@@ -1,8 +1,8 @@
 package main
 
 import (
-	"fmt"
 	"log"
+	"strings"
 
 	"github.com/charmbracelet/bubbles/textarea"
 	tea "github.com/charmbracelet/bubbletea"
@@ -72,9 +72,11 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 
 func (m model) View() string {
-	return fmt.Sprintf(
-		"Tell me a story.\n\n%s\n\n%s",
-		m.textarea.View(),
-		"(ctrl+c to quit)",
-	) + "\n\n"
+	var view strings.Builder
+	view.WriteString(m.textarea.View())
+	view.WriteString("\n\n(ctrl+c to quit)")
+
+	return lipgloss.NewStyle().
+		Border(lipgloss.RoundedBorder()).
+		Render(view.String())
 }
