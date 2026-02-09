@@ -33,6 +33,10 @@ func initialModel() model {
 	ti := textarea.New()
 	ti.ShowLineNumbers = false
 	ti.FocusedStyle.CursorLine = lipgloss.NewStyle()
+	ti.FocusedStyle.Base = lipgloss.NewStyle().
+		BorderStyle(lipgloss.RoundedBorder()).
+		BorderForeground(lipgloss.Color("62"))
+
 	ti.Focus()
 
 	const (
@@ -44,11 +48,10 @@ func initialModel() model {
 	vp.Style = lipgloss.NewStyle().
 		BorderStyle(lipgloss.RoundedBorder()).
 		BorderForeground(lipgloss.Color("62")).
-		PaddingRight(2)
+		MarginTop(1)
 
 	renderer, err := glamour.NewTermRenderer(
-		glamour.WithAutoStyle(),
-		glamour.WithWordWrap(viewportWidth-vp.Style.GetHorizontalFrameSize()-viewportGutter),
+		glamour.WithWordWrap(viewportWidth - vp.Style.GetHorizontalFrameSize() - viewportGutter),
 	)
 	if err != nil {
 		panic("FIXME: return error, or set error field")
@@ -113,11 +116,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m model) promptView() string {
 	var promptView strings.Builder
 	promptView.WriteString(m.textarea.View())
-	promptView.WriteString("\n\n(ctrl+c to quit)")
 
-	return lipgloss.NewStyle().
-		Border(lipgloss.RoundedBorder()).
-		Render(promptView.String())
+	return promptView.String()
 }
 
 func (m model) responseView() string {
